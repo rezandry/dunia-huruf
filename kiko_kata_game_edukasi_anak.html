@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kiko & Kata — Belajar Jalur & Bunyi Huruf</title>
+
+  <!-- Google Fonts: Fredoka (Judul/Tombol) & Andika (Huruf Ramah Anak: b-d, p-q, I-l jelas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React & Babel CDN untuk menjalankan React di satu file HTML -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Konfigurasi Palet Warna 60-30-10 & Tipografi -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            // [MODIFIKASI PALET WARNA] Sesuaikan warna dasar 60-30-10 di sini
+            cream: '#FAF6EE',       // 60% Background hangat
+            sage: '#EBF3EC',        // Alternatif background lembut
+            skyMist: '#EAF4F9',     // Alternatif background langit
+            terracotta: '#E88B73',  // 30% Primary pastel hangat
+            terracottaDark: '#C96B54',
+            honey: '#F6C95E',       // Primary kuning madu
+            honeyDark: '#D4A537',
+            skyWarm: '#72B5E0',     // Primary biru langit hangat
+            skyWarmDark: '#4D90BC',
+            mint: '#7BC9A8',        // Primary hijau mint
+            mintDark: '#55A382',
+            accent: '#FF7A59',      // 10% Accent kontras ramah untuk titik mulai/target
+            accentDark: '#D95A3B',
+            ink: '#3E3A35',         // Warna teks lembut (bukan hitam pekat)
+            inkMuted: '#78716A',
+          },
+          fontFamily: {
+            display: ['Fredoka', 'system-ui', 'sans-serif'],
+            literacy: ['Andika', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Gaya Dasar Ramah Anak & Sentuhan */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #FAF6EE;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(246, 201, 94, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(123, 201, 168, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(232, 139, 115, 0.06) 0%, transparent 60%);
+      color: #3E3A35;
+      font-family: 'Fredoka', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    /* Area Canvas / Drag agar tidak ikut ter-scroll & ter-blok di HP/Tablet */
+    .touch-area {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Tombol Tactile 3D (Bouncy Toy Feel) */
+    .btn-tactile {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-tactile:active {
+      transform: translateY(4px) scale(0.98);
+    }
+
+    /* Animasi Bernapas / Idle Motion (Tenang & Ramah) */
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.02); }
+    }
+    .animate-breathe {
+      animation: breathe 3.8s ease-in-out infinite;
+    }
+
+    /* Pulse Ring Lembut di Titik Mulai */
+    @keyframes softPulse {
+      0% { transform: scale(1); opacity: 0.7; }
+      70% { transform: scale(1.55); opacity: 0; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    .animate-soft-pulse {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: softPulse 2s ease-out infinite;
+    }
+
+    /* Gentle Wobble saat salah sentuh (Zero Harsh Penalty) */
+    @keyframes gentleWobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+      75% { transform: rotate(-3deg); }
+    }
+    .animate-wobble {
+      animation: gentleWobble 0.55s ease-in-out;
+    }
+
+    /* Partikel Bintang Melayang Lembut */
+    @keyframes floatFade {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.6); }
+      100% { opacity: 0; transform: translate(-50%, -95%) scale(1.25); }
+    }
+    .particle-star {
+      position: absolute;
+      pointer-events: none;
+      animation: floatFade 0.85s ease-out forwards;
+    }
+
+    /* Soft Clay Elevation */
+    .clay-card {
+      box-shadow:
+        0 10px 25px -8px rgba(62, 58, 53, 0.12),
+        0 4px 0 0 rgba(62, 58, 53, 0.06);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    // =========================================================================
+    // [KONFIGURASI TOLERANSI & DATA]
+    // Mudah disesuaikan sesuai kebutuhan tumbuh kembang anak
+    // =========================================================================
+    const CONFIG = {
+      // [HIT-BOX TOLERANSI] Makin besar angka, makin mudah/memaafkan untuk jari anak
+      pathTolerancePx: 58,      // Toleransi jarak jari dari jalur naratif (px)
+      letterTolerancePx: 40,    // Toleransi jarak jari saat tracing huruf (px)
+      parentGateHoldMs: 3000,   // Durasi tahan gembok orang tua (3 detik)
+      defaultBreakMinutes: 12,  // Default timer jeda lembut (menit)
+      defaultSelectedLetters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), // Semua huruf A-Z
+    };
+
+    // =========================================================================
+    // [MODUL AUDIO HANGAT & FALLBACK]
+    // Menggunakan Web Audio API (marimba/chime) & Web Speech API (id-ID).
+    // Jika ingin mengganti ke rekaman suara manusia (.mp3/.wav), cukup isi
+    // URL file pada fungsi `playVoice` di bawah ini.
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null;
+      let soundEnabled = true;
+
+      const getCtx = () => {
+        if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      };
+
+      // Nada marimba kayu hangat
+      const playMarimba = (freq = 523.25, duration = 0.28, volume = 0.16) => {
+        if (!soundEnabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      };
+
+      return {
+        setEnabled: (val) => { soundEnabled = val; },
+        isEnabled: () => soundEnabled,
+        playPop: () => playMarimba(587.33, 0.14, 0.12), // D5
+        playStep: (progress = 0) => playMarimba(392 + progress * 240, 0.12, 0.08),
+        playGentleTryAgain: () => {
+          playMarimba(329.63, 0.22, 0.1); // E4 lembut
+          setTimeout(() => playMarimba(293.66, 0.26, 0.09), 130); // D4
+        },
+        playCelebration: () => {
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5-E5-G5-C6
+          notes.forEach((n, i) => {
+            setTimeout(() => playMarimba(n, 0.45, 0.14), i * 140);
+          });
+        },
+        // Narasi Bahasa Indonesia dengan fallback aman
+        // Ganti dengan `new Audio(customMp3Url).play()` jika memakai rekaman asli
+        speak: (text, customAudioUrl = null, onEnd = null) => {
+          if (!soundEnabled) {
+            if (onEnd) onEnd();
+            return;
+          }
+          if (customAudioUrl) {
+            const audio = new Audio(customAudioUrl);
+            if (onEnd) {
+              audio.onended = onEnd;
+              audio.onerror = onEnd;
+            }
+            audio.play().catch(() => { if (onEnd) onEnd(); });
+            return;
+          }
+          if ('speechSynthesis' in window) {
+            try {
+              window.speechSynthesis.cancel();
+              const utter = new SpeechSynthesisUtterance(text);
+              utter.lang = 'id-ID';
+              utter.rate = 0.85; // Tempo pelan & ramah anak
+              utter.pitch = 1.08;
+              if (onEnd) {
+                utter.onend = onEnd;
+                utter.onerror = onEnd;
+              }
+              window.speechSynthesis.speak(utter);
+            } catch (e) {
+              // Abaikan jika browser membatasi TTS
+              if (onEnd) onEnd();
+            }
+          } else if (onEnd) {
+            onEnd();
+          }
+        },
+        stopSpeech: () => {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+        }
+      };
+    })();
+
+    // =========================================================================
+    // [ILUSTRASI VEKTOR SVG KUSTOM]
+    // Gaya Soft-Clay Storybook — konsisten di semua perangkat (tanpa emoji OS)
+    // =========================================================================
+    const SvgIcon = ({ name, className = 'w-20 h-20' }) => {
+      switch (name) {
+        case 'mascot': // Beruang kecil Kiko
+          return (
+            <svg viewBox="0 0 120 120" className={className} fill="none">
+              <circle cx="30" cy="34" r="16" fill="#D99B6C" />
+              <circle cx="30" cy="34" r="9" fill="#F2CCB0" />
+              <circle cx="90" cy="34" r="16" fill="#D99B6C" />
+              <circle cx="90" cy="34" r="9" fill="#F2CCB0" />
+              <ellipse cx="60" cy="66" rx="40" ry="37" fill="#E6AD80" />
+              <ellipse cx="60" cy="76" rx="20" ry="15" fill="#FAF0E4" />
+              <circle cx="44" cy="58" r="5" fill="#3E3A35" />
+              <circle cx="46" cy="56" r="1.8" fill="#FFFFFF" />
+              <circle cx="76" cy="58" r="5" fill="#3E3A35" />
+              <circle cx="78" cy="56" r="1.8" fill="#FFFFFF" />
+              <circle cx="34" cy="69" r="6" fill="#F29B8A" opacity="0.55" />
+              <circle cx="86" cy="69" r="6" fill="#F29B8A" opacity="0.55" />
+              <ellipse cx="60" cy="69" rx="6" ry="4.5" fill="#5A4336" />
+              <path d="M52 78 Q60 85 68 78" stroke="#5A4336" strokeWidth="3.2" strokeLinecap="round" />
+              <path d="M40 97 Q60 112 80 97" stroke="#72B5E0" strokeWidth="10" strokeLinecap="round" />
+              <circle cx="60" cy="103" r="5" fill="#F6C95E" />
+            </svg>
+          );
+
+        case 'train':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <circle cx="24" cy="24" r="8" fill="#FFFFFF" opacity="0.85" />
+              <circle cx="34" cy="16" r="6" fill="#FFFFFF" opacity="0.7" />
+              <rect x="20" y="34" width="14" height="22" rx="4" fill="#E88B73" />
+              <rect x="14" y="46" width="66" height="30" rx="10" fill="#72B5E0" />
+              <rect x="46" y="28" width="32" height="28" rx="7" fill="#F6C95E" />
+              <rect x="53" y="35" width="18" height="14" rx="4" fill="#EAF4F9" />
+              <rect x="10" y="68" width="76" height="8" rx="4" fill="#E88B73" />
+              <circle cx="30" cy="78" r="10" fill="#3E3A35" />
+              <circle cx="30" cy="78" r="4.5" fill="#FAF6EE" />
+              <circle cx="64" cy="78" r="12" fill="#3E3A35" />
+              <circle cx="64" cy="78" r="5" fill="#F6C95E" />
+            </svg>
+          );
+
+        case 'station':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M12 46 L50 18 L88 46 Z" fill="#E88B73" />
+              <rect x="20" y="46" width="60" height="40" rx="6" fill="#FAF6EE" stroke="#E6D8C3" strokeWidth="3" />
+              <rect x="40" y="60" width="20" height="26" rx="10" fill="#72B5E0" />
+              <circle cx="50" cy="36" r="7" fill="#F6C95E" />
+              <rect x="26" y="58" width="10" height="10" rx="3" fill="#7BC9A8" />
+              <rect x="64" y="58" width="10" height="10" rx="3" fill="#7BC9A8" />
+            </svg>
+          );
+
+        case 'boat':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <rect x="47" y="18" width="5" height="44" rx="2.5" fill="#C98A5C" />
+              <path d="M52 20 L80 54 L52 54 Z" fill="#F6C95E" />
+              <path d="M47 26 L24 54 L47 54 Z" fill="#E88B73" />
+              <path d="M14 58 L86 58 L74 79 C72 82 68 84 64 84 L36 84 C32 84 28 82 26 79 Z" fill="#72B5E0" />
+              <path d="M18 65 H82" stroke="#FAF6EE" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
+            </svg>
+          );
+
+        case 'island':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <ellipse cx="50" cy="76" rx="38" ry="14" fill="#F6C95E" />
+              <path d="M48 72 Q52 48 44 30" stroke="#C98A5C" strokeWidth="7" strokeLinecap="round" />
+              <path d="M44 30 Q26 24 20 38" stroke="#7BC9A8" strokeWidth="9" strokeLinecap="round" />
+              <path d="M44 30 Q58 14 72 28" stroke="#55A382" strokeWidth="9" strokeLinecap="round" />
+              <path d="M44 30 Q68 34 74 46" stroke="#7BC9A8" strokeWidth="8" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'ant':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M62 38 Q70 22 80 22" stroke="#7A4F40" strokeWidth="3.5" strokeLinecap="round" />
+              <path d="M56 38 Q56 20 64 16" stroke="#7A4F40" strokeWidth="3.5" strokeLinecap="round" />
+              <ellipse cx="26" cy="60" rx="16" ry="13" fill="#C96B54" />
+              <circle cx="46" cy="58" r="11" fill="#E88B73" />
+              <circle cx="67" cy="50" r="15" fill="#E88B73" />
+              <circle cx="72" cy="46" r="3" fill="#3E3A35" />
+              <circle cx="73" cy="45" r="1" fill="#FFF" />
+              <path d="M68 56 Q72 59 76 55" stroke="#3E3A35" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M42 68 L36 82 M48 68 L48 82 M54 66 L60 80" stroke="#7A4F40" strokeWidth="3.5" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'cake':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <rect x="20" y="54" width="60" height="28" rx="8" fill="#F2CCB0" />
+              <rect x="20" y="42" width="60" height="18" rx="8" fill="#E88B73" />
+              <path d="M22 52 Q32 62 42 52 Q52 62 62 52 Q72 62 78 52" stroke="#FAF6EE" strokeWidth="6" strokeLinecap="round" />
+              <circle cx="50" cy="30" r="9" fill="#FF7A59" />
+              <path d="M50 22 Q54 14 60 16" stroke="#7BC9A8" strokeWidth="4" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'apel':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M50 24 Q52 12 60 10" stroke="#8C6239" strokeWidth="5" strokeLinecap="round" />
+              <ellipse cx="62" cy="20" rx="12" ry="6" transform="rotate(-22 62 20)" fill="#7BC9A8" />
+              <path d="M50 32 C34 22 16 36 18 58 C20 78 38 88 50 82 C62 88 80 78 82 58 C84 36 66 22 50 32 Z" fill="#E86A58" />
+              <ellipse cx="34" cy="48" rx="5" ry="10" transform="rotate(18 34 48)" fill="#FFFFFF" opacity="0.35" />
+            </svg>
+          );
+
+        case 'ayam':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M40 24 Q46 14 52 24 Q58 14 62 26" fill="#E86A58" />
+              <ellipse cx="50" cy="56" rx="28" ry="26" fill="#F6C95E" />
+              <path d="M76 52 L88 56 L76 62 Z" fill="#FF7A59" />
+              <circle cx="62" cy="48" r="4" fill="#3E3A35" />
+              <circle cx="63" cy="47" r="1.4" fill="#FFF" />
+              <ellipse cx="42" cy="60" rx="12" ry="9" fill="#E6B23D" />
+              <path d="M42 82 L42 90 M56 82 L56 90" stroke="#FF7A59" strokeWidth="4" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'bola':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <circle cx="50" cy="50" r="34" fill="#72B5E0" />
+              <path d="M22 36 Q50 50 78 36" stroke="#FAF6EE" strokeWidth="6" strokeLinecap="round" />
+              <path d="M22 64 Q50 50 78 64" stroke="#F6C95E" strokeWidth="6" strokeLinecap="round" />
+              <circle cx="50" cy="50" r="12" fill="#E88B73" />
+              <circle cx="50" cy="50" r="34" stroke="#3E3A35" strokeOpacity="0.12" strokeWidth="3" />
+            </svg>
+          );
+
+        case 'buku':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <rect x="20" y="18" width="60" height="66" rx="8" fill="#7BC9A8" />
+              <rect x="28" y="18" width="52" height="66" rx="6" fill="#FAF6EE" stroke="#55A382" strokeWidth="3" />
+              <rect x="38" y="34" width="32" height="6" rx="3" fill="#7BC9A8" />
+              <rect x="38" y="48" width="24" height="6" rx="3" fill="#F6C95E" />
+              <rect x="38" y="62" width="28" height="6" rx="3" fill="#E88B73" />
+            </svg>
+          );
+
+        case 'matahari':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              {[0,45,90,135,180,225,270,315].map((deg) => (
+                <rect key={deg} x="46" y="10" width="8" height="14" rx="4" fill="#F6C95E" transform={`rotate(${deg} 50 50)`} />
+              ))}
+              <circle cx="50" cy="50" r="24" fill="#F6C95E" />
+              <circle cx="42" cy="47" r="3.2" fill="#3E3A35" />
+              <circle cx="58" cy="47" r="3.2" fill="#3E3A35" />
+              <path d="M43 56 Q50 62 57 56" stroke="#3E3A35" strokeWidth="2.8" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'mobil':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M24 52 L34 32 H66 L76 52 Z" fill="#E88B73" />
+              <rect x="14" y="48" width="72" height="24" rx="10" fill="#E88B73" />
+              <rect x="34" y="36" width="14" height="12" rx="3" fill="#EAF4F9" />
+              <rect x="52" y="36" width="14" height="12" rx="3" fill="#EAF4F9" />
+              <circle cx="30" cy="72" r="10" fill="#3E3A35" />
+              <circle cx="30" cy="72" r="4.5" fill="#FAF6EE" />
+              <circle cx="70" cy="72" r="10" fill="#3E3A35" />
+              <circle cx="70" cy="72" r="4.5" fill="#FAF6EE" />
+            </svg>
+          );
+
+        case 'sapi':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <ellipse cx="22" cy="42" rx="10" ry="6" transform="rotate(-20 22 42)" fill="#FAF6EE" stroke="#E0D6C8" strokeWidth="2" />
+              <ellipse cx="78" cy="42" rx="10" ry="6" transform="rotate(20 78 42)" fill="#FAF6EE" stroke="#E0D6C8" strokeWidth="2" />
+              <rect x="24" y="26" width="52" height="52" rx="22" fill="#FAF6EE" stroke="#E0D6C8" strokeWidth="3" />
+              <circle cx="36" cy="40" r="9" fill="#3E3A35" opacity="0.85" />
+              <circle cx="40" cy="48" r="3.5" fill="#FAF6EE" />
+              <circle cx="62" cy="48" r="3.5" fill="#3E3A35" />
+              <ellipse cx="50" cy="66" rx="20" ry="12" fill="#F2B8B0" />
+              <circle cx="43" cy="66" r="2.5" fill="#7A4F40" />
+              <circle cx="57" cy="66" r="2.5" fill="#7A4F40" />
+            </svg>
+          );
+
+        case 'bintang':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M50 12 L61 36 L88 39 L68 58 L73 85 L50 72 L27 85 L32 58 L12 39 L39 36 Z" fill="#F6C95E" stroke="#D4A537" strokeWidth="3" strokeLinejoin="round" />
+            </svg>
+          );
+
+        case 'cangkir':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M36 22 Q40 12 36 8" stroke="#CFC5B4" strokeWidth="4" strokeLinecap="round" />
+              <path d="M52 22 Q56 12 52 8" stroke="#CFC5B4" strokeWidth="4" strokeLinecap="round" />
+              <path d="M68 42 C82 42 82 64 68 64" stroke="#E88B73" strokeWidth="8" strokeLinecap="round" fill="none" />
+              <path d="M24 34 H72 V58 C72 72 60 80 48 80 C36 80 24 72 24 58 Z" fill="#FAF6EE" stroke="#E88B73" strokeWidth="4" />
+              <rect x="20" y="78" width="56" height="8" rx="4" fill="#E88B73" />
+              <ellipse cx="48" cy="36" rx="22" ry="5" fill="#C98A5C" />
+            </svg>
+          );
+
+        case 'daun':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M22 78 C20 40 48 16 80 18 C82 50 58 80 22 78 Z" fill="#7BC9A8" stroke="#55A382" strokeWidth="3" />
+              <path d="M20 82 Q44 56 76 22" stroke="#55A382" strokeWidth="5" strokeLinecap="round" />
+              <path d="M40 62 L38 44 M52 50 L68 52 M46 56 L46 38" stroke="#55A382" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'ember':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M24 34 C24 10 76 10 76 34" stroke="#78716A" strokeWidth="5" strokeLinecap="round" fill="none" />
+              <path d="M22 34 L78 34 L70 82 C69 85 66 87 62 87 L38 87 C34 87 31 85 30 82 Z" fill="#72B5E0" />
+              <ellipse cx="50" cy="34" rx="28" ry="8" fill="#EAF4F9" stroke="#4D90BC" strokeWidth="4" />
+              <path d="M28 52 H72" stroke="#FAF6EE" strokeWidth="5" strokeLinecap="round" opacity="0.6" />
+            </svg>
+          );
+
+        case 'foto':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <rect x="14" y="20" width="72" height="60" rx="10" fill="#E88B73" />
+              <rect x="22" y="28" width="56" height="44" rx="6" fill="#EAF4F9" />
+              <circle cx="38" cy="42" r="7" fill="#F6C95E" />
+              <path d="M24 70 L42 48 L56 62 L66 52 L76 70 Z" fill="#7BC9A8" />
+            </svg>
+          );
+
+        case 'gelas':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M28 22 L72 22 L66 82 C65 85 62 87 58 87 L42 87 C38 87 35 85 34 82 Z" fill="#EAF4F9" stroke="#72B5E0" strokeWidth="4" />
+              <path d="M32 42 L68 42 L64 80 C63 82 61 83 58 83 L42 83 C39 83 37 82 36 80 Z" fill="#72B5E0" opacity="0.65" />
+              <ellipse cx="50" cy="42" rx="18" ry="4" fill="#FFFFFF" opacity="0.8" />
+              <path d="M56 14 L50 56" stroke="#FF7A59" strokeWidth="5" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'hujan':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M26 56 C18 56 14 48 18 40 C20 34 26 32 32 34 C36 22 50 18 62 24 C70 28 74 36 72 42 C80 42 86 48 84 56 C82 60 78 62 72 62 H28 Z" fill="#B8D7EA" />
+              <path d="M34 68 L28 82" stroke="#4D90BC" strokeWidth="5" strokeLinecap="round" />
+              <path d="M50 68 L44 82" stroke="#4D90BC" strokeWidth="5" strokeLinecap="round" />
+              <path d="M66 68 L60 82" stroke="#4D90BC" strokeWidth="5" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'ikan':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M26 50 L10 34 L10 66 Z" fill="#FF7A59" />
+              <ellipse cx="54" cy="50" rx="30" ry="20" fill="#F6C95E" />
+              <path d="M48 31 Q56 18 64 32" fill="#FF7A59" />
+              <path d="M46 68 Q54 80 62 67" fill="#FF7A59" />
+              <circle cx="68" cy="46" r="4.5" fill="#3E3A35" />
+              <circle cx="69.5" cy="44.5" r="1.5" fill="#FFFFFF" />
+              <path d="M44 40 Q48 50 44 60" stroke="#E88B73" strokeWidth="3.5" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'jeruk':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M50 22 Q54 12 62 12" stroke="#8C6239" strokeWidth="5" strokeLinecap="round" />
+              <ellipse cx="62" cy="22" rx="11" ry="6" transform="rotate(-20 62 22)" fill="#7BC9A8" />
+              <circle cx="50" cy="54" r="30" fill="#FFA048" />
+              <circle cx="38" cy="44" r="3" fill="#FFFFFF" opacity="0.5" />
+              <circle cx="34" cy="56" r="2.2" fill="#E87A1E" opacity="0.4" />
+              <circle cx="60" cy="64" r="2.2" fill="#E87A1E" opacity="0.4" />
+              <circle cx="56" cy="48" r="2.2" fill="#E87A1E" opacity="0.4" />
+            </svg>
+          );
+
+        case 'lampu':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M50 16 C32 16 24 30 24 44 C24 55 32 62 36 68 H64 C68 62 76 55 76 44 C76 30 68 16 50 16 Z" fill="#F6C95E" />
+              <rect x="38" y="68" width="24" height="10" rx="4" fill="#CFC5B4" />
+              <rect x="41" y="78" width="18" height="8" rx="4" fill="#78716A" />
+              <path d="M44 46 L50 38 L56 46" stroke="#FAF6EE" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="50" cy="10" r="3" fill="#F6C95E" />
+              <circle cx="16" cy="44" r="3" fill="#F6C95E" />
+              <circle cx="84" cy="44" r="3" fill="#F6C95E" />
+            </svg>
+          );
+
+        case 'nasi':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M22 50 C22 26 78 26 78 50 Z" fill="#FAF6EE" stroke="#E0D6C8" strokeWidth="3" />
+              <circle cx="42" cy="36" r="2" fill="#D9CFC1" />
+              <circle cx="58" cy="34" r="2" fill="#D9CFC1" />
+              <circle cx="50" cy="42" r="2" fill="#D9CFC1" />
+              <path d="M16 50 H84 C84 72 68 82 50 82 C32 82 16 72 16 50 Z" fill="#E88B73" />
+              <rect x="32" y="80" width="36" height="7" rx="3.5" fill="#C96B54" />
+            </svg>
+          );
+
+        case 'obat':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <rect x="34" y="16" width="32" height="14" rx="5" fill="#E88B73" />
+              <rect x="26" y="30" width="48" height="54" rx="12" fill="#FAF6EE" stroke="#72B5E0" strokeWidth="4" />
+              <rect x="34" y="42" width="32" height="30" rx="6" fill="#EAF4F9" />
+              <path d="M50 48 V66 M41 57 H59" stroke="#E86A58" strokeWidth="6" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'pintu':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <rect x="24" y="14" width="52" height="74" rx="6" fill="#C98A5C" stroke="#8C6239" strokeWidth="4" />
+              <rect x="33" y="24" width="34" height="22" rx="4" fill="#D99B6C" />
+              <rect x="33" y="54" width="34" height="22" rx="4" fill="#D99B6C" />
+              <circle cx="65" cy="52" r="5" fill="#F6C95E" />
+            </svg>
+          );
+
+        case 'quran':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <rect x="20" y="18" width="60" height="66" rx="8" fill="#55A382" />
+              <rect x="28" y="18" width="52" height="66" rx="6" fill="#7BC9A8" stroke="#55A382" strokeWidth="3" />
+              <rect x="38" y="30" width="32" height="40" rx="5" fill="#FAF6EE" opacity="0.9" />
+              <path d="M54 40 C48 40 44 45 44 50 C44 55 48 60 54 60 C51 58 49 54 49 50 C49 46 51 42 54 40 Z" fill="#F6C95E" />
+              <circle cx="59" cy="48" r="2.5" fill="#F6C95E" />
+            </svg>
+          );
+
+        case 'roti':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M26 42 C18 38 16 26 28 22 H72 C84 26 82 38 74 42 V76 C74 80 70 84 66 84 H34 C30 84 26 80 26 76 Z" fill="#D99B6C" />
+              <path d="M32 42 C26 39 24 31 32 28 H68 C76 31 74 39 68 42 V74 C68 77 66 78 63 78 H37 C34 78 32 77 32 74 Z" fill="#FAF0E4" />
+              <circle cx="42" cy="52" r="2" fill="#E6AD80" />
+              <circle cx="58" cy="60" r="2.5" fill="#E6AD80" />
+              <circle cx="48" cy="66" r="1.8" fill="#E6AD80" />
+            </svg>
+          );
+
+        case 'topi':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M24 58 C24 32 40 24 54 24 C68 24 78 36 78 58 Z" fill="#72B5E0" />
+              <path d="M16 58 H84 C88 58 90 64 84 66 H16 C10 64 12 58 16 58 Z" fill="#4D90BC" />
+              <circle cx="54" cy="22" r="6" fill="#F6C95E" />
+              <path d="M32 56 V36" stroke="#FAF6EE" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
+            </svg>
+          );
+
+        case 'ular':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M22 72 C22 52 50 56 50 40 C50 24 72 24 74 38" stroke="#7BC9A8" strokeWidth="14" strokeLinecap="round" fill="none" />
+              <circle cx="74" cy="36" r="10" fill="#55A382" />
+              <circle cx="77" cy="33" r="2.2" fill="#FFFFFF" />
+              <circle cx="78" cy="33" r="1" fill="#3E3A35" />
+              <path d="M84 38 L92 36 M84 38 L90 42" stroke="#E86A58" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'vas':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M50 42 V22" stroke="#55A382" strokeWidth="4" strokeLinecap="round" />
+              <circle cx="50" cy="20" r="8" fill="#F6C95E" />
+              <circle cx="38" cy="26" r="7" fill="#E88B73" />
+              <path d="M40 42 H60 L58 50 C70 56 72 72 62 84 H38 C28 72 30 56 42 50 Z" fill="#72B5E0" />
+              <rect x="36" y="38" width="28" height="6" rx="3" fill="#4D90BC" />
+            </svg>
+          );
+
+        case 'wortel':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M62 24 Q70 10 80 16" stroke="#7BC9A8" strokeWidth="7" strokeLinecap="round" />
+              <path d="M60 28 Q78 24 84 36" stroke="#55A382" strokeWidth="7" strokeLinecap="round" />
+              <path d="M58 24 C44 26 24 62 20 80 C19 84 22 86 25 84 C42 74 72 48 66 30 C64 26 61 24 58 24 Z" fill="#FFA048" />
+              <path d="M48 40 L56 46 M38 56 L46 62 M28 70 L34 74" stroke="#E87A1E" strokeWidth="3.5" strokeLinecap="round" />
+            </svg>
+          );
+
+        case 'xilofon':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <rect x="16" y="24" width="12" height="58" rx="5" fill="#E86A58" />
+              <rect x="32" y="30" width="12" height="50" rx="5" fill="#F6C95E" />
+              <rect x="48" y="36" width="12" height="42" rx="5" fill="#7BC9A8" />
+              <rect x="64" y="42" width="12" height="34" rx="5" fill="#72B5E0" />
+              <rect x="12" y="46" width="76" height="5" rx="2.5" fill="#C98A5C" />
+              <rect x="12" y="64" width="76" height="5" rx="2.5" fill="#C98A5C" />
+            </svg>
+          );
+
+        case 'yoyo':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M50 10 Q44 26 50 38" stroke="#78716A" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+              <circle cx="50" cy="60" r="26" fill="#E88B73" />
+              <circle cx="50" cy="60" r="17" fill="#F6C95E" />
+              <circle cx="50" cy="60" r="7" fill="#FAF6EE" />
+            </svg>
+          );
+
+        case 'zebra':
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <path d="M30 22 L36 36 L24 36 Z" fill="#3E3A35" />
+              <path d="M70 22 L76 36 L64 36 Z" fill="#3E3A35" />
+              <rect x="26" y="28" width="48" height="54" rx="22" fill="#FAF6EE" stroke="#E0D6C8" strokeWidth="3" />
+              <path d="M32 38 L46 44 M68 38 L54 44 M28 52 L44 54 M72 52 L56 54" stroke="#3E3A35" strokeWidth="5" strokeLinecap="round" />
+              <circle cx="38" cy="48" r="3.5" fill="#3E3A35" />
+              <circle cx="62" cy="48" r="3.5" fill="#3E3A35" />
+              <ellipse cx="50" cy="68" rx="16" ry="10" fill="#3E3A35" />
+              <circle cx="44" cy="68" r="2" fill="#FAF6EE" />
+              <circle cx="56" cy="68" r="2" fill="#FAF6EE" />
+            </svg>
+          );
+
+        default: {
+          // Badge ilustrasi lembut otomatis untuk kata tambahan A-Z
+          const letter = (name || '?').charAt(0).toUpperCase();
+          const palette = ['#72B5E0', '#7BC9A8', '#E88B73', '#F6C95E', '#A78BFA'];
+          const bg = palette[letter.charCodeAt(0) % palette.length];
+          return (
+            <svg viewBox="0 0 100 100" className={className} fill="none">
+              <circle cx="50" cy="50" r="38" fill={bg} opacity="0.22" />
+              <circle cx="50" cy="50" r="30" fill={bg} />
+              <text
+                x="50"
+                y="62"
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontSize="38"
+                fontWeight="700"
+                fontFamily="Andika, sans-serif"
+              >
+                {letter}
+              </text>
+            </svg>
+          );
+        }
+      }
+    };
+
+    // =========================================================================
+    // [DATA HURUF & KATA KUSTOM] - LENGKAP A SAMPAI Z (METODE PHONICS)
+    // Mudah ditambah / diubah oleh orang tua atau pendidik
+    // =========================================================================
+    const PHONICS_DATA = {
+      A: {
+        upper: 'A', lower: 'a', phoneme: 'a-a-a', mainWord: 'apel', mainLabel: 'Apel',
+        distractors: ['bola', 'sapi'],
+        guidePrompt: 'Yuk, coba cari 1 benda di sekitar rumah yang bunyinya mulai dari a-a-a, seperti apel atau air!',
+        strokePath: 'M 150 250 L 200 70 L 250 250 M 168 185 L 232 185',
+        points: [{ x: 150, y: 250 }, { x: 200, y: 70 }, { x: 250, y: 250 }],
+      },
+      B: {
+        upper: 'B', lower: 'b', phoneme: 'b-b-b', mainWord: 'bola', mainLabel: 'Bola',
+        distractors: ['apel', 'mobil'],
+        guidePrompt: 'Yuk, coba cari 1 benda di sekitar rumah yang bunyinya mulai dari b-b-b, seperti bola atau buku!',
+        strokePath: 'M 155 70 L 155 250 M 155 70 C 245 70 245 155 155 155 M 155 155 C 255 155 255 250 155 250',
+        points: [{ x: 155, y: 70 }, { x: 155, y: 250 }],
+      },
+      C: {
+        upper: 'C', lower: 'c', phoneme: 'c-c-c', mainWord: 'cangkir', mainLabel: 'Cangkir',
+        distractors: ['bola', 'apel'],
+        guidePrompt: 'Ayo cari benda yang bunyinya mulai dari c-c-c, seperti cangkir atau celana!',
+        strokePath: 'M 250 100 C 215 60 140 75 140 160 C 140 245 215 260 250 220',
+        points: [{ x: 250, y: 100 }, { x: 140, y: 160 }, { x: 250, y: 220 }],
+      },
+      D: {
+        upper: 'D', lower: 'd', phoneme: 'd-d-d', mainWord: 'daun', mainLabel: 'Daun',
+        distractors: ['sapi', 'buku'],
+        guidePrompt: 'Yuk, tunjuk benda yang bunyinya mulai dari d-d-d, seperti daun atau dompet!',
+        strokePath: 'M 150 70 L 150 250 M 150 70 C 265 70 265 250 150 250',
+        points: [{ x: 150, y: 70 }, { x: 150, y: 250 }],
+      },
+      E: {
+        upper: 'E', lower: 'e', phoneme: 'e-e-e', mainWord: 'ember', mainLabel: 'Ember',
+        distractors: ['mobil', 'bola'],
+        guidePrompt: 'Coba sebutkan benda yang bunyinya mulai dari e-e-e, seperti ember atau es!',
+        strokePath: 'M 245 70 L 150 70 L 150 250 L 245 250 M 150 160 L 225 160',
+        points: [{ x: 150, y: 70 }, { x: 150, y: 250 }],
+      },
+      F: {
+        upper: 'F', lower: 'f', phoneme: 'f-f-f', mainWord: 'foto', mainLabel: 'Foto',
+        distractors: ['apel', 'sapi'],
+        guidePrompt: 'Yuk, cari benda yang bunyinya mulai dari f-f-f, seperti foto di dinding!',
+        strokePath: 'M 245 70 L 150 70 L 150 250 M 150 160 L 225 160',
+        points: [{ x: 150, y: 70 }, { x: 150, y: 250 }],
+      },
+      G: {
+        upper: 'G', lower: 'g', phoneme: 'g-g-g', mainWord: 'gelas', mainLabel: 'Gelas',
+        distractors: ['buku', 'ayam'],
+        guidePrompt: 'Yuk, tunjuk benda yang bunyinya mulai dari g-g-g, seperti gelas atau garpu!',
+        strokePath: 'M 250 105 C 215 60 140 75 140 160 C 140 245 215 260 255 220 L 255 165 L 205 165',
+        points: [{ x: 250, y: 105 }, { x: 140, y: 160 }, { x: 255, y: 220 }],
+      },
+      H: {
+        upper: 'H', lower: 'h', phoneme: 'h-h-h', mainWord: 'hujan', mainLabel: 'Hujan',
+        distractors: ['sapi', 'bola'],
+        guidePrompt: 'Coba sebutkan sesuatu yang bunyinya mulai dari h-h-h, seperti hujan atau hidung!',
+        strokePath: 'M 145 70 L 145 250 M 255 70 L 255 250 M 145 160 L 255 160',
+        points: [{ x: 145, y: 70 }, { x: 255, y: 250 }],
+      },
+      I: {
+        upper: 'I', lower: 'i', phoneme: 'i-i-i', mainWord: 'ikan', mainLabel: 'Ikan',
+        distractors: ['mobil', 'apel'],
+        guidePrompt: 'Yuk, cari benda atau gambar yang bunyinya mulai dari i-i-i, seperti ikan atau ibu!',
+        strokePath: 'M 200 70 L 200 250 M 160 70 L 240 70 M 160 250 L 240 250',
+        points: [{ x: 200, y: 70 }, { x: 200, y: 250 }],
+      },
+      J: {
+        upper: 'J', lower: 'j', phoneme: 'j-j-j', mainWord: 'jeruk', mainLabel: 'Jeruk',
+        distractors: ['buku', 'sapi'],
+        guidePrompt: 'Yuk, sebutkan benda yang bunyinya mulai dari j-j-j, seperti jeruk atau jam!',
+        strokePath: 'M 225 70 L 225 205 C 225 255 155 255 145 210',
+        points: [{ x: 225, y: 70 }, { x: 225, y: 205 }],
+      },
+      K: {
+        upper: 'K', lower: 'k', phoneme: 'k-k-k', mainWord: 'cake', mainLabel: 'Kue',
+        distractors: ['matahari', 'sapi'],
+        guidePrompt: 'Yuk, sebutkan 1 benda di rumah yang bunyinya mulai dari k-k-k, seperti kursi atau kue!',
+        strokePath: 'M 150 70 L 150 250 M 245 75 L 150 160 L 245 245',
+        points: [{ x: 150, y: 70 }, { x: 150, y: 250 }],
+      },
+      L: {
+        upper: 'L', lower: 'l', phoneme: 'l-l-l', mainWord: 'lampu', mainLabel: 'Lampu',
+        distractors: ['bola', 'apel'],
+        guidePrompt: 'Ayo tunjuk benda di ruangan yang bunyinya mulai dari l-l-l, seperti lampu atau lantai!',
+        strokePath: 'M 155 70 L 155 250 L 245 250',
+        points: [{ x: 155, y: 70 }, { x: 155, y: 250 }, { x: 245, y: 250 }],
+      },
+      M: {
+        upper: 'M', lower: 'm', phoneme: 'm-m-m', mainWord: 'matahari', mainLabel: 'Matahari',
+        distractors: ['buku', 'ayam'],
+        guidePrompt: 'Ayo tunjuk 1 benda di dekatmu yang bunyinya mulai dari m-m-m, seperti meja atau minum!',
+        strokePath: 'M 120 250 L 120 75 L 200 175 L 280 75 L 280 250',
+        points: [{ x: 120, y: 250 }, { x: 200, y: 175 }, { x: 280, y: 250 }],
+      },
+      N: {
+        upper: 'N', lower: 'n', phoneme: 'n-n-n', mainWord: 'nasi', mainLabel: 'Nasi',
+        distractors: ['bola', 'mobil'],
+        guidePrompt: 'Coba sebutkan makanan yang bunyinya mulai dari n-n-n, seperti nasi atau nanas!',
+        strokePath: 'M 140 250 L 140 75 L 260 250 L 260 75',
+        points: [{ x: 140, y: 250 }, { x: 260, y: 250 }],
+      },
+      O: {
+        upper: 'O', lower: 'o', phoneme: 'o-o-o', mainWord: 'obat', mainLabel: 'Obat',
+        distractors: ['sapi', 'ayam'],
+        guidePrompt: 'Yuk, cari benda yang bentuknya bulat seperti bunyi o-o-o, atau kata obat!',
+        strokePath: 'M 200 70 C 130 70 130 250 200 250 C 270 250 270 70 200 70',
+        points: [{ x: 200, y: 70 }, { x: 200, y: 250 }],
+      },
+      P: {
+        upper: 'P', lower: 'p', phoneme: 'p-p-p', mainWord: 'pintu', mainLabel: 'Pintu',
+        distractors: ['apel', 'buku'],
+        guidePrompt: 'Ayo tunjuk benda di rumah yang bunyinya mulai dari p-p-p, seperti pintu atau piring!',
+        strokePath: 'M 155 250 L 155 70 C 250 70 250 165 155 165',
+        points: [{ x: 155, y: 250 }, { x: 155, y: 70 }],
+      },
+      Q: {
+        upper: 'Q', lower: 'q', phoneme: 'kw-kw', mainWord: 'quran', mainLabel: 'Quran',
+        distractors: ['bola', 'sapi'],
+        guidePrompt: 'Yuk, kenal bunyi huruf Q! Ucapkan bersama: q-q-q.',
+        strokePath: 'M 200 70 C 130 70 130 245 200 245 C 270 245 270 70 200 70 M 215 210 L 260 255',
+        points: [{ x: 200, y: 70 }, { x: 260, y: 255 }],
+      },
+      R: {
+        upper: 'R', lower: 'r', phoneme: 'r-r-r', mainWord: 'roti', mainLabel: 'Roti',
+        distractors: ['mobil', 'apel'],
+        guidePrompt: 'Ayo cari benda yang bunyinya mulai dari r-r-r, seperti roti atau roda!',
+        strokePath: 'M 150 250 L 150 70 C 245 70 245 160 150 160 L 245 250',
+        points: [{ x: 150, y: 250 }, { x: 150, y: 70 }, { x: 245, y: 250 }],
+      },
+      S: {
+        upper: 'S', lower: 's', phoneme: 's-s-s', mainWord: 'sapi', mainLabel: 'Sapi',
+        distractors: ['bola', 'apel'],
+        guidePrompt: 'Yuk, cari 1 benda di sekitar rumah yang bunyinya mulai dari s-s-s, seperti sendok atau sepatu!',
+        strokePath: 'M 245 95 C 210 55 135 65 140 120 C 145 165 255 155 255 210 C 255 260 170 270 135 225',
+        points: [{ x: 245, y: 95 }, { x: 135, y: 225 }],
+      },
+      T: {
+        upper: 'T', lower: 't', phoneme: 't-t-t', mainWord: 'topi', mainLabel: 'Topi',
+        distractors: ['buku', 'ayam'],
+        guidePrompt: 'Ayo tunjuk benda yang bunyinya mulai dari t-t-t, seperti topi atau tas!',
+        strokePath: 'M 135 75 L 265 75 M 200 75 L 200 250',
+        points: [{ x: 135, y: 75 }, { x: 265, y: 75 }, { x: 200, y: 250 }],
+      },
+      U: {
+        upper: 'U', lower: 'u', phoneme: 'u-u-u', mainWord: 'ular', mainLabel: 'Ular',
+        distractors: ['sapi', 'bola'],
+        guidePrompt: 'Yuk, ucapkan bersama bunyi u-u-u seperti ular atau ulat!',
+        strokePath: 'M 145 70 L 145 185 C 145 255 255 255 255 185 L 255 70',
+        points: [{ x: 145, y: 70 }, { x: 200, y: 245 }, { x: 255, y: 70 }],
+      },
+      V: {
+        upper: 'V', lower: 'v', phoneme: 'v-v-v', mainWord: 'vas', mainLabel: 'Vas',
+        distractors: ['apel', 'mobil'],
+        guidePrompt: 'Ayo sebutkan benda yang bunyinya mulai dari v-v-v, seperti vas bunga!',
+        strokePath: 'M 135 70 L 200 250 L 265 70',
+        points: [{ x: 135, y: 70 }, { x: 200, y: 250 }, { x: 265, y: 70 }],
+      },
+      W: {
+        upper: 'W', lower: 'w', phoneme: 'w-w-w', mainWord: 'wortel', mainLabel: 'Wortel',
+        distractors: ['bola', 'buku'],
+        guidePrompt: 'Coba sebutkan benda yang bunyinya mulai dari w-w-w, seperti wortel atau wajah!',
+        strokePath: 'M 110 70 L 150 250 L 200 130 L 250 250 L 290 70',
+        points: [{ x: 110, y: 70 }, { x: 200, y: 130 }, { x: 290, y: 70 }],
+      },
+      X: {
+        upper: 'X', lower: 'x', phoneme: 'ks-ks', mainWord: 'xilofon', mainLabel: 'Xilofon',
+        distractors: ['sapi', 'ayam'],
+        guidePrompt: 'Yuk, kenal bunyi huruf X seperti pada kata xilofon!',
+        strokePath: 'M 140 70 L 260 250 M 260 70 L 140 250',
+        points: [{ x: 140, y: 70 }, { x: 260, y: 250 }],
+      },
+      Y: {
+        upper: 'Y', lower: 'y', phoneme: 'y-y-y', mainWord: 'yoyo', mainLabel: 'Yoyo',
+        distractors: ['apel', 'bola'],
+        guidePrompt: 'Yuk, ucapkan bersama bunyi y-y-y seperti yoyo!',
+        strokePath: 'M 140 70 L 200 160 L 260 70 M 200 160 L 200 250',
+        points: [{ x: 140, y: 70 }, { x: 200, y: 250 }],
+      },
+      Z: {
+        upper: 'Z', lower: 'z', phoneme: 'z-z-z', mainWord: 'zebra', mainLabel: 'Zebra',
+        distractors: ['mobil', 'buku'],
+        guidePrompt: 'Yuk, ucapkan bersama bunyi z-z-z seperti zebra!',
+        strokePath: 'M 135 75 L 265 75 L 135 245 L 265 245',
+        points: [{ x: 135, y: 75 }, { x: 265, y: 245 }],
+      },
+    };
+
+    // Data 3 Jalur Naratif (Pre-writing Lines)
+    const PREWRITING_PATHS = [
+      {
+        id: 'straight',
+        title: 'Jalur Lurus',
+        subtitle: 'Antar kereta ke stasiun',
+        hero: 'train',
+        goal: 'station',
+        color: '#72B5E0',
+        trailColor: '#72B5E0',
+        svgPath: 'M 80 180 L 520 180',
+        points: Array.from({ length: 20 }, (_, i) => ({
+          x: 80 + (440 * i) / 19,
+          y: 180,
+        })),
+      },
+      {
+        id: 'wave',
+        title: 'Jalur Ombak',
+        subtitle: 'Ajak perahu ke pulau',
+        hero: 'boat',
+        goal: 'island',
+        color: '#7BC9A8',
+        trailColor: '#55A382',
+        svgPath: 'M 80 180 C 150 70, 220 70, 300 180 C 380 290, 450 290, 520 180',
+        points: Array.from({ length: 24 }, (_, i) => {
+          const t = i / 23;
+          const x = 80 + 440 * t;
+          const y = 180 - Math.sin(t * Math.PI * 2) * 85;
+          return { x, y };
+        }),
+      },
+      {
+        id: 'zigzag',
+        title: 'Jalur Zigzag',
+        subtitle: 'Bantu semut cari kue',
+        hero: 'ant',
+        goal: 'cake',
+        color: '#E88B73',
+        trailColor: '#E88B73',
+        svgPath: 'M 80 220 L 190 100 L 300 220 L 410 100 L 520 220',
+        points: [
+          ...Array.from({ length: 5 }, (_, i) => ({ x: 80 + (110 * i) / 4, y: 220 - (120 * i) / 4 })),
+          ...Array.from({ length: 5 }, (_, i) => ({ x: 190 + (110 * i) / 4, y: 100 + (120 * i) / 4 })),
+          ...Array.from({ length: 5 }, (_, i) => ({ x: 300 + (110 * i) / 4, y: 220 - (120 * i) / 4 })),
+          ...Array.from({ length: 5 }, (_, i) => ({ x: 410 + (110 * i) / 4, y: 100 + (120 * i) / 4 })),
+        ],
+      },
+    ];
+
+    // =========================================================================
+    // [KOMPONEN PARENTAL GATE] Tahan 3 detik dengan Progress Ring halus
+    // =========================================================================
+    const ParentalGateButton = ({ onUnlock }) => {
+      const [progress, setProgress] = useState(0);
+      const timerRef = useRef(null);
+      const startRef = useRef(null);
+
+      const startHold = () => {
+        if (timerRef.current) return;
+        startRef.current = Date.now();
+        timerRef.current = setInterval(() => {
+          const elapsed = Date.now() - startRef.current;
+          const pct = Math.min(1, elapsed / CONFIG.parentGateHoldMs);
+          setProgress(pct);
+          if (pct >= 1) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+            setProgress(0);
+            AudioEngine.playPop();
+            onUnlock();
+          }
+        }, 40);
+      };
+
+      const cancelHold = () => {
+        if (timerRef.current) {
+          clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        setProgress(0);
+      };
+
+      const radius = 20;
+      const circumference = 2 * Math.PI * radius;
+      const dashOffset = circumference * (1 - progress);
+
+      return (
+        <button
+          onPointerDown={startHold}
+          onPointerUp={cancelHold}
+          onPointerLeave={cancelHold}
+          onPointerCancel={cancelHold}
+          title="Tahan 3 detik untuk Orang Tua"
+          className="relative flex items-center justify-center w-14 h-14 rounded-2xl bg-white/80 border-b-4 border-[#E0D6C8] text-inkMuted hover:text-ink touch-area shadow-sm"
+          aria-label="Pengaturan Orang Tua (tahan 3 detik)"
+        >
+          <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r={radius} stroke="#E8E1D5" strokeWidth="4" fill="none" />
+            <circle
+              cx="24" cy="24" r={radius}
+              stroke="#7BC9A8"
+              strokeWidth="4"
+              fill="none"
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+              strokeLinecap="round"
+            />
+          </svg>
+          <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="3" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+        </button>
+      );
+    };
+
+    // =========================================================================
+    // [KOMPONEN PERAYAAN LEMBUT] 1–3 bintang besar tanpa efek strobe
+    // =========================================================================
+    const GentleCelebration = ({ message, subMessage, onNext, nextLabel = 'Lanjut' }) => {
+      useEffect(() => {
+        AudioEngine.playCelebration();
+        if (message) AudioEngine.speak(message);
+      }, [message]);
+
+      return (
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#3E3A35]/30 backdrop-blur-sm">
+          <div className="animate-pop-in bg-cream rounded-3xl p-7 max-w-sm w-full text-center clay-card border-4 border-white">
+            <div className="flex justify-center gap-2 mb-3">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="animate-breathe" style={{ animationDelay: `${i * 0.25}s` }}>
+                  <SvgIcon name="bintang" className="w-12 h-12" />
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-center mb-3 animate-breathe">
+              <SvgIcon name="mascot" className="w-24 h-24" />
+            </div>
+            <h3 className="text-2xl font-bold text-ink mb-1">{message}</h3>
+            {subMessage && <p className="text-inkMuted text-base mb-5">{subMessage}</p>}
+            <button
+              onClick={() => { AudioEngine.playPop(); onNext(); }}
+              className="btn-tactile w-full py-4 px-6 rounded-2xl bg-mint text-white font-bold text-xl border-b-4 border-mintDark shadow-md"
+            >
+              {nextLabel}
+            </button>
+          </div>
+        </div>
+      );
+    };
+
+    // =========================================================================
+    // [KOMPONEN TRACING JALUR NARATIF] (Pre-writing Lines)
+    // =========================================================================
+    const PathTracingView = ({ pathData, onBack, onComplete }) => {
+      const svgRef = useRef(null);
+      const containerRef = useRef(null);
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [isDragging, setIsDragging] = useState(false);
+      const [finished, setFinished] = useState(false);
+      const [particles, setParticles] = useState([]);
+
+      useEffect(() => {
+        AudioEngine.speak(pathData.subtitle);
+      }, [pathData]);
+
+      const spawnParticle = (clientX, clientY) => {
+        if (!containerRef.current) return;
+        const rect = containerRef.current.getBoundingClientRect();
+        const id = Math.random().toString(36).slice(2);
+        setParticles((prev) => [
+          ...prev.slice(-8),
+          { id, x: clientX - rect.left, y: clientY - rect.top },
+        ]);
+      };
+
+      const handlePointerMove = (e) => {
+        if (!isDragging || finished || !svgRef.current) return;
+        const pt = svgRef.current.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const local = pt.matrixTransform(svgRef.current.getScreenCTM().inverse());
+
+        const nextTarget = pathData.points[Math.min(currentIndex + 1, pathData.points.length - 1)];
+        const dist = Math.hypot(local.x - nextTarget.x, local.y - nextTarget.y);
+
+        // [TOLERANSI HIT-BOX LEBAR] Memudahkan jari anak usia 3-5 tahun
+        if (dist <= CONFIG.pathTolerancePx) {
+          const nextIdx = currentIndex + 1;
+          setCurrentIndex(nextIdx);
+          AudioEngine.playStep(nextIdx / pathData.points.length);
+          spawnParticle(e.clientX, e.clientY);
+
+          if (nextIdx >= pathData.points.length - 1) {
+            setIsDragging(false);
+            setFinished(true);
+          }
+        }
+      };
+
+      const activePt = pathData.points[currentIndex];
+      const tracedPoints = pathData.points.slice(0, currentIndex + 1).map((p) => `${p.x},${p.y}`).join(' ');
+
+      return (
+        <div className="w-full max-w-3xl mx-auto px-4 py-4 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={() => { AudioEngine.playPop(); onBack(); }}
+              className="btn-tactile px-5 py-3 rounded-2xl bg-white text-ink font-bold border-b-4 border-[#E0D6C8] flex items-center gap-2 min-h-[64px]"
+            >
+              ← Kembali
+            </button>
+            <div className="text-center">
+              <h2 className="text-xl sm:text-2xl font-bold text-ink">{pathData.title}</h2>
+              <p className="text-sm text-inkMuted">{pathData.subtitle}</p>
+            </div>
+            <button
+              onClick={() => AudioEngine.speak(pathData.subtitle)}
+              className="btn-tactile w-16 h-16 rounded-2xl bg-honey text-ink font-bold border-b-4 border-honeyDark flex items-center justify-center text-2xl"
+              aria-label="Ulangi suara"
+            >
+              🔊
+            </button>
+          </div>
+
+          <div ref={containerRef} className="relative bg-white/90 rounded-3xl p-4 sm:p-6 clay-card border-4 border-white overflow-hidden touch-area">
+            {particles.map((pt) => (
+              <div
+                key={pt.id}
+                className="particle-star"
+                style={{ left: pt.x, top: pt.y }}
+              >
+                <SvgIcon name="bintang" className="w-7 h-7" />
+              </div>
+            ))}
+
+            <svg
+              ref={svgRef}
+              viewBox="0 0 600 320"
+              className="w-full h-auto touch-area select-none"
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture?.(e.pointerId);
+                setIsDragging(true);
+              }}
+              onPointerMove={handlePointerMove}
+              onPointerUp={() => setIsDragging(false)}
+              onPointerCancel={() => setIsDragging(false)}
+            >
+              {/* Jalur dasar lebar */}
+              <path
+                d={pathData.svgPath}
+                stroke="#EFE8DC"
+                strokeWidth="44"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              {/* Garis putus-putus panduan */}
+              <path
+                d={pathData.svgPath}
+                stroke="#CFC5B4"
+                strokeWidth="6"
+                strokeDasharray="12 14"
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Jejak warna hangat saat anak menggeser */}
+              {currentIndex > 0 && (
+                <polyline
+                  points={tracedPoints}
+                  stroke={pathData.trailColor}
+                  strokeWidth="22"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              )}
+
+              {/* Titik tujuan (Goal) */}
+              <g transform={`translate(${pathData.points[pathData.points.length - 1].x - 36}, ${pathData.points[pathData.points.length - 1].y - 36})`}>
+                <SvgIcon name={pathData.goal} className="w-[72px] h-[72px]" />
+              </g>
+
+              {/* Cincin berdenyut lembut (Pulse Ring) di posisi aktif */}
+              {!finished && (
+                <circle
+                  cx={activePt.x}
+                  cy={activePt.y}
+                  r="38"
+                  fill="none"
+                  stroke="#FF7A59"
+                  strokeWidth="5"
+                  className="animate-soft-pulse"
+                />
+              )}
+
+              {/* Karakter yang bergerak mengikuti jari */}
+              <g
+                transform={`translate(${activePt.x - 38}, ${activePt.y - 38})`}
+                className="cursor-grab active:cursor-grabbing"
+              >
+                <SvgIcon name={pathData.hero} className="w-[76px] h-[76px]" />
+              </g>
+            </svg>
+
+            <p className="text-center text-inkMuted text-sm mt-2">
+              Sentuh dan seret {pathData.hero === 'train' ? 'kereta' : pathData.hero === 'boat' ? 'perahu' : 'semut'} mengikuti jalur sampai tujuan!
+            </p>
+          </div>
+
+          {finished && (
+            <GentleCelebration
+              message="Hebat sekali!"
+              subMessage={`Kamu berhasil menyelesaikan ${pathData.title}!`}
+              onNext={onComplete}
+              nextLabel="Pilih Jalur Lain"
+            />
+          )}
+        </div>
+      );
+    };
+
+    // =========================================================================
+    // [KOMPONEN ALUR PHONICS HURUF]
+    // 1. Sound Discovery -> 2. Freehand Letter Tracing -> 3. Co-Viewing Bridge
+    // =========================================================================
+    const PhonicsFlowView = ({ letters, onBack }) => {
+      const [letterIdx, setLetterIdx] = useState(0);
+      const [step, setStep] = useState('discovery'); // 'discovery' | 'tracing' | 'bridge'
+      const [wobbleItem, setWobbleItem] = useState(null);
+      const [highlightedItem, setHighlightedItem] = useState(null);
+      const [foundCorrect, setFoundCorrect] = useState(false);
+      const seqTimersRef = useRef([]);
+
+      // State untuk Freehand Letter Tracing
+      const svgRef = useRef(null);
+      const guidePathRef = useRef(null);
+      const samplePointsRef = useRef([]);
+      const [isDragging, setIsDragging] = useState(false);
+      const [strokes, setStrokes] = useState([]);
+      const [coveredIndices, setCoveredIndices] = useState(new Set());
+      const [traceDone, setTraceDone] = useState(false);
+      const [traceFeedback, setTraceFeedback] = useState(null);
+
+      const activeKey = letters[letterIdx % letters.length] || 'A';
+      const data = PHONICS_DATA[activeKey] || PHONICS_DATA.A;
+
+      const labelMap = {
+        apel: 'Apel',
+        ayam: 'Ayam',
+        bola: 'Bola',
+        buku: 'Buku',
+        matahari: 'Matahari',
+        mobil: 'Mobil',
+        sapi: 'Sapi',
+        cake: 'Kue',
+      };
+
+      const choices = React.useMemo(() => {
+        const list = [
+          { name: data.mainWord, label: data.mainLabel, isCorrect: true },
+          ...data.distractors.map((d) => ({
+            name: d,
+            label: labelMap[d] || d,
+            isCorrect: false,
+          })),
+        ];
+        return list.sort(() => Math.random() - 0.5);
+      }, [activeKey]);
+
+      const clearDiscoverySequence = () => {
+        seqTimersRef.current.forEach((entry) => {
+          if (typeof entry === 'object' && entry !== null && typeof entry.cancel === 'function') {
+            entry.cancel();
+          } else {
+            clearTimeout(entry);
+          }
+        });
+        seqTimersRef.current = [];
+        setHighlightedItem(null);
+      };
+
+      // Bacakan pertanyaan sampai selesai dulu, lalu bacakan setiap opsi satu per satu sambil menggoyangkan kotaknya
+      const playDiscoverySequence = () => {
+        clearDiscoverySequence();
+        let cancelled = false;
+        const cancelToken = { cancel: () => { cancelled = true; } };
+        seqTimersRef.current.push(cancelToken);
+
+        const speakOption = (idx) => {
+          if (cancelled || idx >= choices.length) {
+            setHighlightedItem(null);
+            return;
+          }
+          const item = choices[idx];
+          setHighlightedItem(item.name);
+          AudioEngine.speak(item.label, null, () => {
+            if (cancelled) return;
+            const t = setTimeout(() => {
+              if (cancelled) return;
+              setHighlightedItem(null);
+              speakOption(idx + 1);
+            }, 350);
+            seqTimersRef.current.push(t);
+          });
+        };
+
+        AudioEngine.speak(`Mana benda yang bunyinya mulai dari ${data.phoneme}?`, null, () => {
+          if (cancelled) return;
+          const t = setTimeout(() => speakOption(0), 400);
+          seqTimersRef.current.push(t);
+        });
+      };
+
+      // Handler saat anak menyentuh salah satu kartu pilihan objek
+      const handlePick = (item) => {
+        if (foundCorrect) return;
+        clearDiscoverySequence();
+        AudioEngine.stopSpeech();
+
+        if (item.isCorrect) {
+          setFoundCorrect(true);
+          AudioEngine.playCelebration();
+          AudioEngine.speak(`Hebat! Itu ${item.label}. Bunyinya mulai dari ${data.phoneme}.`);
+          setTimeout(() => setStep('tracing'), 1800);
+        } else {
+          // Zero Harsh Penalty: hanya bergoyang pelan + suara lembut
+          setWobbleItem(item.name);
+          AudioEngine.playGentleTryAgain();
+          AudioEngine.speak(`Itu ${item.label}. Kalau yang ini bunyinya ${data.phoneme}, ${data.mainLabel}.`);
+          setTimeout(() => setWobbleItem(null), 650);
+        }
+      };
+
+      // Reset state saat pindah huruf / tahap
+      useEffect(() => {
+        clearDiscoverySequence();
+        setFoundCorrect(false);
+        setWobbleItem(null);
+        setStrokes([]);
+        setCoveredIndices(new Set());
+        setTraceDone(false);
+        setTraceFeedback(null);
+
+        if (step === 'discovery') {
+          playDiscoverySequence();
+        } else if (step === 'tracing') {
+          AudioEngine.speak(`Yuk tulis huruf ${data.upper} mengikuti garisnya`);
+        } else if (step === 'bridge') {
+          AudioEngine.speak(data.guidePrompt);
+        }
+
+        return () => clearDiscoverySequence();
+      }, [letterIdx, step, activeKey]);
+
+      // Buat titik pengecekan rapat di sepanjang seluruh garis putus-putus SVG
+      useEffect(() => {
+        if (step !== 'tracing' || !guidePathRef.current) {
+          samplePointsRef.current = [];
+          return;
+        }
+        try {
+          const pathEl = guidePathRef.current;
+          const totalLen = pathEl.getTotalLength();
+          const stepPx = 18;
+          const pts = [];
+          for (let len = 0; len <= totalLen; len += stepPx) {
+            const p = pathEl.getPointAtLength(len);
+            pts.push({ x: p.x, y: p.y });
+          }
+          const last = pathEl.getPointAtLength(totalLen);
+          pts.push({ x: last.x, y: last.y });
+          samplePointsRef.current = pts;
+        } catch (e) {
+          samplePointsRef.current = data.points || [];
+        }
+      }, [step, activeKey, data.strokePath]);
+
+      const markCoverage = (pt) => {
+        const samples = samplePointsRef.current.length > 0 ? samplePointsRef.current : data.points;
+        const coverRadius = 20; // Radius ketat agar huruf mirip (misal B vs E) tidak ikut terhitung
+        setCoveredIndices((prev) => {
+          const next = new Set(prev);
+          samples.forEach((cp, idx) => {
+            if (Math.hypot(pt.x - cp.x, pt.y - cp.y) <= coverRadius) {
+              next.add(idx);
+            }
+          });
+          return next;
+        });
+      };
+
+      const getLocalPoint = (e) => {
+        if (!svgRef.current) return null;
+        const pt = svgRef.current.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const ctm = svgRef.current.getScreenCTM();
+        if (!ctm) return null;
+        const local = pt.matrixTransform(ctm.inverse());
+        return { x: local.x, y: local.y };
+      };
+
+      const handleFinishTracing = () => {
+        const samples = samplePointsRef.current.length > 0 ? samplePointsRef.current : (data.points || []);
+        const totalSamples = samples.length || 1;
+        const coverageRatio = coveredIndices.size / totalSamples;
+
+        // Hitung akurasi ketat: berapa banyak titik goresan anak yang benar-benar di atas jalur huruf
+        const allUserPoints = strokes.flat();
+        const accuracyRadius = 20;
+        let onPathCount = 0;
+        if (allUserPoints.length > 0) {
+          allUserPoints.forEach((up) => {
+            const isNear = samples.some(
+              (cp) => Math.hypot(up.x - cp.x, up.y - cp.y) <= accuracyRadius
+            );
+            if (isNear) onPathCount++;
+          });
+        }
+        const accuracyRatio = allUserPoints.length > 0 ? onPathCount / allUserPoints.length : 0;
+
+        // Dianggap menyerupai jika >= 85% garis terlewati DAN >= 85% goresan berada tepat di jalur huruf
+        if (coverageRatio >= 0.85 && accuracyRatio >= 0.85) {
+          AudioEngine.playPop();
+          setTraceFeedback(null);
+          setTraceDone(true);
+        } else {
+          AudioEngine.playGentleTryAgain();
+          const msg =
+            accuracyRatio < 0.85
+              ? `Masih banyak garis yang keluar jalur nih. Yuk coba ikuti garis putus-putusnya lebih pelan ya!`
+              : `Hampir jadi! Yuk lengkapi lagi bagian garis putus-putusnya ya.`;
+          setTraceFeedback({
+            percent: Math.round(coverageRatio * 100),
+            message: msg,
+          });
+          AudioEngine.speak(msg);
+        }
+      };
+
+      const handleTraceDown = (e) => {
+        if (traceDone) return;
+        setTraceFeedback(null);
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        const pt = getLocalPoint(e);
+        if (!pt) return;
+        setIsDragging(true);
+        setStrokes((prev) => [...prev, [pt]]);
+        const total = samplePointsRef.current.length || data.points.length || 1;
+        AudioEngine.playStep(coveredIndices.size / total);
+        markCoverage(pt);
+      };
+
+      const handleTraceMove = (e) => {
+        if (!isDragging || traceDone) return;
+        const pt = getLocalPoint(e);
+        if (!pt) return;
+        setStrokes((prev) => {
+          if (prev.length === 0) return [[pt]];
+          const next = [...prev];
+          const lastStroke = next[next.length - 1];
+          const lastPt = lastStroke[lastStroke.length - 1];
+          if (!lastPt || Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) > 4) {
+            next[next.length - 1] = [...lastStroke, pt];
+          }
+          return next;
+        });
+        markCoverage(pt);
+      };
+
+      const resetTracing = () => {
+        AudioEngine.playPop();
+        setStrokes([]);
+        setCoveredIndices(new Set());
+        setTraceDone(false);
+        setTraceFeedback(null);
+      };
+
+      const pointsToSvgPath = (pts) => {
+        if (!pts || pts.length === 0) return '';
+        if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y} L ${pts[0].x + 0.1} ${pts[0].y}`;
+        return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      };
+
+      return (
+        <div className="w-full max-w-3xl mx-auto px-4 py-4 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <div className="px-5 py-2 rounded-2xl bg-white/80 font-literacy font-bold text-2xl text-ink border-b-4 border-[#E0D6C8]">
+              {data.upper} {data.lower}
+            </div>
+            <button
+              onClick={() => {
+                if (step === 'discovery') playDiscoverySequence();
+                if (step === 'tracing') AudioEngine.speak(`Yuk tulis huruf ${data.upper} mengikuti garisnya`);
+                if (step === 'bridge') AudioEngine.speak(data.guidePrompt);
+              }}
+              className="btn-tactile w-16 h-16 rounded-2xl bg-honey text-ink font-bold border-b-4 border-honeyDark flex items-center justify-center text-2xl"
+              aria-label="Ulangi suara"
+            >
+              🔊
+            </button>
+          </div>
+
+          {/* Tahap 1: Sound Discovery */}
+          {step === 'discovery' && (
+            <div className="bg-white/90 rounded-3xl p-6 clay-card border-4 border-white text-center animate-pop-in">
+              <div className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-skyMist text-skyWarmDark font-bold text-lg mb-4">
+                <span>Bunyi:</span>
+                <span className="font-literacy text-2xl text-ink">{data.phoneme}</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-bold text-ink mb-6">
+                Mana benda yang bunyinya mulai dari <span className="text-accent">{data.phoneme}</span>?
+              </h3>
+              <div className="grid grid-cols-3 gap-3 sm:gap-5">
+                {choices.map((item) => (
+                  <button
+                    key={item.name}
+                    onClick={() => handlePick(item)}
+                    className={`btn-tactile rounded-3xl p-4 sm:p-6 bg-cream border-b-4 border-[#E0D6C8] flex flex-col items-center gap-2 min-h-[120px] transition-all ${
+                      wobbleItem === item.name || highlightedItem === item.name ? 'animate-wobble' : ''
+                    } ${
+                      highlightedItem === item.name ? 'ring-4 ring-honey bg-[#FFF9E6] scale-105' : ''
+                    } ${foundCorrect && item.isCorrect ? 'ring-4 ring-mint bg-sage' : ''}`}
+                  >
+                    <SvgIcon name={item.name} className="w-20 h-20 sm:w-24 sm:h-24" />
+                    <span className="font-bold text-ink text-lg">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Tahap 2: Letter Tracing (Menulis Bebas Mengikuti Jari) */}
+          {step === 'tracing' && (
+            <div className="bg-white/90 rounded-3xl p-5 clay-card border-4 border-white text-center animate-pop-in touch-area">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-lg sm:text-2xl font-bold text-ink">
+                  Yuk tulis huruf <span className="font-literacy text-terracotta text-2xl sm:text-3xl">{data.upper}{data.lower}</span>
+                </h3>
+                <button
+                  onClick={resetTracing}
+                  className="btn-tactile px-4 py-2 rounded-2xl bg-cream text-inkMuted font-bold border-b-4 border-[#E0D6C8] text-sm sm:text-base"
+                >
+                  ↺ Ulang
+                </button>
+              </div>
+              <svg
+                ref={svgRef}
+                viewBox="0 0 400 320"
+                className="w-full max-w-md mx-auto h-auto touch-area select-none cursor-crosshair"
+                onPointerDown={handleTraceDown}
+                onPointerMove={handleTraceMove}
+                onPointerUp={() => setIsDragging(false)}
+                onPointerCancel={() => setIsDragging(false)}
+              >
+                {/* Template Huruf Tipis sebagai Panduan */}
+                <path
+                  d={data.strokePath}
+                  stroke="#EFE8DC"
+                  strokeWidth="44"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+                <path
+                  ref={guidePathRef}
+                  d={data.strokePath}
+                  stroke="#CFC5B4"
+                  strokeWidth="5"
+                  strokeDasharray="10 12"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+
+                {/* Goresan Tinta Asli Mengikuti Jari Anak */}
+                {strokes.map((stroke, idx) => (
+                  <path
+                    key={idx}
+                    d={pointsToSvgPath(stroke)}
+                    stroke="#72B5E0"
+                    strokeWidth="22"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                ))}
+              </svg>
+
+              <p className="text-inkMuted text-sm mt-2 mb-4">
+                Goreskan jarimu bebas mengikuti bentuk huruf di atas. Kalau sudah selesai, tekan tombol di bawah ya!
+              </p>
+
+              {traceFeedback && (
+                <div className="mb-4 p-4 rounded-2xl bg-[#FFF6E5] border-2 border-honey text-ink animate-pop-in">
+                  <p className="font-bold text-base mb-1">
+                    {traceFeedback.message}
+                  </p>
+                  <p className="text-xs text-inkMuted mb-3">
+                    Garis yang terlewati: {traceFeedback.percent}%
+                  </p>
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    <button
+                      onClick={() => setTraceFeedback(null)}
+                      className="btn-tactile px-5 py-2 rounded-xl bg-skyWarm text-white font-bold text-sm border-b-4 border-skyWarmDark"
+                    >
+                      Lanjutkan Menulis
+                    </button>
+                    <button
+                      onClick={resetTracing}
+                      className="btn-tactile px-5 py-2 rounded-xl bg-white text-ink font-bold text-sm border-b-4 border-[#E0D6C8]"
+                    >
+                      ↺ Ulang dari Awal
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <button
+                onClick={handleFinishTracing}
+                disabled={strokes.length === 0}
+                className={`btn-tactile w-full sm:w-auto px-10 py-3.5 rounded-2xl font-bold text-xl border-b-4 transition-opacity ${
+                  strokes.length > 0
+                    ? 'bg-mint text-white border-mintDark shadow-md cursor-pointer'
+                    : 'bg-[#E8E1D5] text-inkMuted border-[#D6CEC0] opacity-60 cursor-not-allowed'
+                }`}
+              >
+                Selesai ✓
+              </button>
+
+              {traceDone && (
+                <GentleCelebration
+                  message={`Pintar! Itu Huruf ${data.upper}`}
+                  subMessage={`${data.upper} untuk ${data.mainLabel}`}
+                  onNext={() => setStep('bridge')}
+                  nextLabel="Lanjut"
+                />
+              )}
+            </div>
+          )}
+
+          {/* Tahap 3: Co-Viewing Bridge untuk Orang Tua */}
+          {step === 'bridge' && (
+            <div className="bg-sage rounded-3xl p-7 clay-card border-4 border-white text-center animate-pop-in">
+              <div className="inline-block px-4 py-1.5 rounded-full bg-mint text-white font-bold text-sm mb-3">
+                Jeda Bersama Orang Tua
+              </div>
+              <div className="flex justify-center mb-3 animate-breathe">
+                <SvgIcon name="mascot" className="w-24 h-24" />
+              </div>
+              <h3 className="text-2xl font-bold text-ink mb-2">Ayo Main di Dunia Nyata!</h3>
+              <p className="text-ink text-lg max-w-md mx-auto mb-6 leading-relaxed">
+                {data.guidePrompt}
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <button
+                  onClick={() => {
+                    AudioEngine.playPop();
+                    setLetterIdx((i) => i + 1);
+                    setStep('discovery');
+                  }}
+                  className="btn-tactile px-8 py-4 rounded-2xl bg-terracotta text-white font-bold text-xl border-b-4 border-terracottaDark"
+                >
+                  Huruf Berikutnya →
+                </button>
+                <button
+                  onClick={() => { AudioEngine.playPop(); onBack(); }}
+                  className="btn-tactile px-6 py-4 rounded-2xl bg-white text-ink font-bold text-lg border-b-4 border-[#E0D6C8]"
+                >
+                  Ke Beranda
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // =========================================================================
+    // [KOMPONEN UTAMA APLIKASI]
+    // =========================================================================
+    function App() {
+      const [screen, setScreen] = useState('home'); // 'home' | 'path-menu' | 'path-play' | 'phonics'
+      const [selectedPath, setSelectedPath] = useState(null);
+      const [soundOn, setSoundOn] = useState(true);
+      const [showSettings, setShowSettings] = useState(false);
+      const [showBreakScreen, setShowBreakScreen] = useState(false);
+
+      // Simpan preferensi huruf & timer di localStorage
+      const [targetLetters, setTargetLetters] = useState(() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem('kiko_letters_v2'));
+          return Array.isArray(saved) && saved.length > 0 ? saved : CONFIG.defaultSelectedLetters;
+        } catch {
+          return CONFIG.defaultSelectedLetters;
+        }
+      });
+
+      const [breakMinutes, setBreakMinutes] = useState(() => {
+        const saved = Number(localStorage.getItem('kiko_break_min'));
+        return Number.isFinite(saved) && saved >= 0 ? saved : CONFIG.defaultBreakMinutes;
+      });
+
+      useEffect(() => {
+        localStorage.setItem('kiko_letters_v2', JSON.stringify(targetLetters));
+      }, [targetLetters]);
+
+      useEffect(() => {
+        localStorage.setItem('kiko_break_min', String(breakMinutes));
+      }, [breakMinutes]);
+
+      // Timer Jeda Lembut (Opsional, default 12 menit)
+      useEffect(() => {
+        if (breakMinutes <= 0) return;
+        const timer = setTimeout(() => {
+          setShowBreakScreen(true);
+          AudioEngine.speak('Waktunya istirahat sebentar dan minum air putih ya.');
+        }, breakMinutes * 60 * 1000);
+        return () => clearTimeout(timer);
+      }, [breakMinutes, showBreakScreen]);
+
+      const toggleSound = () => {
+        const next = !soundOn;
+        setSoundOn(next);
+        AudioEngine.setEnabled(next);
+        if (!next) AudioEngine.stopSpeech();
+      };
+
+      const toggleLetter = (letter) => {
+        setTargetLetters((prev) => {
+          if (prev.includes(letter)) {
+            if (prev.length <= 1) return prev; // Minimal 1 huruf aktif
+            return prev.filter((l) => l !== letter);
+          }
+          return [...prev, letter];
+        });
+      };
+
+      return (
+        <div className="min-h-dvh flex flex-col">
+          {/* Header Minimalis & Aman */}
+          <header className="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-white clay-card flex items-center justify-center">
+                <SvgIcon name="mascot" className="w-10 h-10" />
+              </div>
+              <span className="font-bold text-xl text-ink tracking-tight">Kiko & Kata</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={toggleSound}
+                className="btn-tactile w-14 h-14 rounded-2xl bg-white/80 border-b-4 border-[#E0D6C8] text-xl flex items-center justify-center"
+                aria-label="Toggle suara"
+              >
+                {soundOn ? '🔊' : '🔇'}
+              </button>
+              <ParentalGateButton onUnlock={() => setShowSettings(true)} />
+            </div>
+          </header>
+
+          {/* Konten Utama */}
+          <main className="flex-1 flex items-center justify-center w-full">
+            {/* LAYAR BERANDA: Bersih, full-viewport, 2 kartu mode besar */}
+            {screen === 'home' && (
+              <div className="w-full max-w-3xl mx-auto px-4 py-6 flex flex-col items-center text-center gap-6">
+                <div className="flex flex-col items-center animate-breathe">
+                  <SvgIcon name="mascot" className="w-32 h-32 sm:w-40 sm:h-40" />
+                  <h1 className="text-3xl sm:text-4xl font-bold text-ink mt-2">
+                    Halo! Mau main apa hari ini?
+                  </h1>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full">
+                  <button
+                    onClick={() => { AudioEngine.playPop(); setScreen('path-menu'); }}
+                    className="btn-tactile rounded-3xl p-6 sm:p-8 bg-skyWarm border-b-8 border-skyWarmDark text-white clay-card flex flex-col items-center gap-3"
+                  >
+                    <SvgIcon name="train" className="w-28 h-28" />
+                    <span className="text-2xl font-bold">Jalur Petualangan</span>
+                    <span className="text-sm text-white/90 font-medium">
+                      Lurus, Ombak & Zigzag
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={() => { AudioEngine.playPop(); setScreen('phonics'); }}
+                    className="btn-tactile rounded-3xl p-6 sm:p-8 bg-terracotta border-b-8 border-terracottaDark text-white clay-card flex flex-col items-center gap-3"
+                  >
+                    <SvgIcon name="bola" className="w-28 h-28" />
+                    <span className="text-2xl font-bold">Kenal Bunyi Huruf</span>
+                    <span className="text-sm text-white/90 font-medium">
+                      {targetLetters.length === 26
+                        ? 'Semua Huruf (A–Z)'
+                        : `Set: ${targetLetters.join(', ')}`}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* MENU PILIHAN 3 JALUR PRE-WRITING */}
+            {screen === 'path-menu' && (
+              <div className="w-full max-w-3xl mx-auto px-4 py-4 flex flex-col gap-5">
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => { AudioEngine.playPop(); setScreen('home'); }}
+                    className="btn-tactile px-5 py-3 rounded-2xl bg-white text-ink font-bold border-b-4 border-[#E0D6C8] min-h-[64px]"
+                  >
+                    ← Beranda
+                  </button>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-ink">Pilih Jalurmu</h2>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {PREWRITING_PATHS.map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => {
+                        AudioEngine.playPop();
+                        setSelectedPath(p);
+                        setScreen('path-play');
+                      }}
+                      className="btn-tactile rounded-3xl p-6 bg-white border-b-8 border-[#E0D6C8] clay-card flex flex-col items-center gap-3"
+                    >
+                      <SvgIcon name={p.hero} className="w-24 h-24" />
+                      <span className="text-xl font-bold text-ink">{p.title}</span>
+                      <span className="text-sm text-inkMuted">{p.subtitle}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ARENA TRACING JALUR */}
+            {screen === 'path-play' && (
+              <PathTracingView
+                pathData={selectedPath}
+                onBack={() => setScreen('path-menu')}
+                onComplete={() => setScreen('path-menu')}
+              />
+            )}
+
+            {/* ALUR PHONICS HURUF */}
+            {screen === 'phonics' && (
+              <PhonicsFlowView
+                letters={targetLetters}
+                onBack={() => setScreen('home')}
+              />
+            )}
+          </main>
+
+          {/* MODAL PENGATURAN ORANG TUA */}
+          {showSettings && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#3E3A35]/40 backdrop-blur-sm">
+              <div className="bg-cream rounded-3xl p-6 max-w-md w-full clay-card border-4 border-white">
+                <h3 className="text-2xl font-bold text-ink mb-2">Pengaturan Orang Tua</h3>
+                <p className="text-sm text-inkMuted mb-4">
+                  Pilih 3–5 huruf target (misal huruf nama anak) agar anak belajar bertahap dan tidak kewalahan.
+                </p>
+
+                <div className="mb-5">
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="block font-bold text-ink">Huruf Target:</label>
+                    <button
+                      onClick={() => setTargetLetters(Object.keys(PHONICS_DATA))}
+                      className="text-xs font-bold text-skyWarmDark hover:underline"
+                    >
+                      Pilih Semua (A–Z)
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto pr-1">
+                    {Object.keys(PHONICS_DATA).map((letter) => {
+                      const active = targetLetters.includes(letter);
+                      return (
+                        <button
+                          key={letter}
+                          onClick={() => toggleLetter(letter)}
+                          className={`btn-tactile w-12 h-12 rounded-2xl font-literacy font-bold text-xl border-b-4 ${
+                            active
+                              ? 'bg-mint text-white border-mintDark'
+                              : 'bg-white text-inkMuted border-[#E0D6C8]'
+                          }`}
+                        >
+                          {letter}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mb-6">
+                  <label className="block font-bold text-ink mb-2">
+                    Timer Jeda Lembut: {breakMinutes > 0 ? `${breakMinutes} menit` : 'Mati'}
+                  </label>
+                  <input
+                    type="range"
+                    min="0"
+                    max="20"
+                    step="5"
+                    value={breakMinutes}
+                    onChange={(e) => setBreakMinutes(Number(e.target.value))}
+                    className="w-full accent-terracotta"
+                  />
+                </div>
+
+                <button
+                  onClick={() => setShowSettings(false)}
+                  className="btn-tactile w-full py-3.5 rounded-2xl bg-skyWarm text-white font-bold text-lg border-b-4 border-skyWarmDark"
+                >
+                  Simpan & Tutup
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* LAYAR JEDA LEMBUT (BREAK REMINDER) */}
+          {showBreakScreen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-skyMist/95 backdrop-blur-md">
+              <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center clay-card">
+                <div className="flex justify-center mb-4 animate-breathe">
+                  <SvgIcon name="mascot" className="w-28 h-28" />
+                </div>
+                <h2 className="text-2xl font-bold text-ink mb-2">Waktunya Istirahat!</h2>
+                <p className="text-inkMuted mb-6">
+                  Yuk minum air putih dulu dan lihat ke luar jendela agar mata tetap segar.
+                </p>
+                <button
+                  onClick={() => setShowBreakScreen(false)}
+                  className="btn-tactile w-full py-4 rounded-2xl bg-mint text-white font-bold text-lg border-b-4 border-mintDark"
+                >
+                  Sudah Istirahat
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
