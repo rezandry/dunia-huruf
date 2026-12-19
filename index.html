@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kiko & Kata — Belajar Jalur & Bunyi Huruf</title>
+  <title>Dunia Huruf — Belajar Bunyi Huruf</title>
 
   <!-- Google Fonts: Fredoka (Judul/Tombol) & Andika (Huruf Ramah Anak: b-d, p-q, I-l jelas) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -60,11 +60,10 @@
     body {
       margin: 0;
       padding: 0;
-      background-color: #FAF6EE;
+      background-color: #F7F9FC;
       background-image:
-        radial-gradient(circle at 12% 18%, rgba(246, 201, 94, 0.14) 0%, transparent 38%),
-        radial-gradient(circle at 88% 82%, rgba(123, 201, 168, 0.18) 0%, transparent 42%),
-        radial-gradient(circle at 50% 50%, rgba(232, 139, 115, 0.06) 0%, transparent 60%);
+        radial-gradient(circle at 8% 12%, rgba(114, 181, 224, 0.12) 0%, transparent 24%),
+        radial-gradient(circle at 92% 88%, rgba(123, 201, 168, 0.13) 0%, transparent 26%);
       color: #3E3A35;
       font-family: 'Fredoka', system-ui, sans-serif;
       overflow-x: hidden;
@@ -269,25 +268,15 @@
     // =========================================================================
     const SvgIcon = ({ name, className = 'w-20 h-20' }) => {
       switch (name) {
-        case 'mascot': // Beruang kecil Kiko
+        case 'mascot': // Identitas Dunia Huruf
           return (
             <svg viewBox="0 0 120 120" className={className} fill="none">
-              <circle cx="30" cy="34" r="16" fill="#D99B6C" />
-              <circle cx="30" cy="34" r="9" fill="#F2CCB0" />
-              <circle cx="90" cy="34" r="16" fill="#D99B6C" />
-              <circle cx="90" cy="34" r="9" fill="#F2CCB0" />
-              <ellipse cx="60" cy="66" rx="40" ry="37" fill="#E6AD80" />
-              <ellipse cx="60" cy="76" rx="20" ry="15" fill="#FAF0E4" />
-              <circle cx="44" cy="58" r="5" fill="#3E3A35" />
-              <circle cx="46" cy="56" r="1.8" fill="#FFFFFF" />
-              <circle cx="76" cy="58" r="5" fill="#3E3A35" />
-              <circle cx="78" cy="56" r="1.8" fill="#FFFFFF" />
-              <circle cx="34" cy="69" r="6" fill="#F29B8A" opacity="0.55" />
-              <circle cx="86" cy="69" r="6" fill="#F29B8A" opacity="0.55" />
-              <ellipse cx="60" cy="69" rx="6" ry="4.5" fill="#5A4336" />
-              <path d="M52 78 Q60 85 68 78" stroke="#5A4336" strokeWidth="3.2" strokeLinecap="round" />
-              <path d="M40 97 Q60 112 80 97" stroke="#72B5E0" strokeWidth="10" strokeLinecap="round" />
-              <circle cx="60" cy="103" r="5" fill="#F6C95E" />
+              <rect x="10" y="10" width="100" height="100" rx="32" fill="#72B5E0" />
+              <circle cx="92" cy="28" r="10" fill="#F6C95E" />
+              <path d="M34 82 L54 30 C55 26 59 24 63 25 C67 25 69 28 71 32 L88 82" fill="#FFFFFF" />
+              <path d="M44 66 H78" stroke="#72B5E0" strokeWidth="8" strokeLinecap="round" />
+              <path d="M31 82 H91" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" />
+              <circle cx="31" cy="93" r="5" fill="#F6C95E" />
             </svg>
           );
 
@@ -1030,7 +1019,7 @@
     // =========================================================================
     // [KOMPONEN PERAYAAN LEMBUT] 1–3 bintang besar tanpa efek strobe
     // =========================================================================
-    const GentleCelebration = ({ message, subMessage, onNext, nextLabel = 'Lanjut' }) => {
+    const GentleCelebration = ({ message, subMessage, onNext, nextLabel = 'Lanjut', iconName = 'mascot' }) => {
       useEffect(() => {
         AudioEngine.playCelebration();
         if (message) AudioEngine.speak(message);
@@ -1047,7 +1036,7 @@
               ))}
             </div>
             <div className="flex justify-center mb-3 animate-breathe">
-              <SvgIcon name="mascot" className="w-24 h-24" />
+              <SvgIcon name={iconName} className="w-24 h-24" />
             </div>
             <h3 className="text-2xl font-bold text-ink mb-1">{message}</h3>
             {subMessage && <p className="text-inkMuted text-base mb-5">{subMessage}</p>}
@@ -1645,6 +1634,7 @@
                 <GentleCelebration
                   message={`Pintar! Itu Huruf ${data.upper}`}
                   subMessage={`${data.upper} untuk ${data.mainLabel}`}
+                  iconName={data.mainWord}
                   onNext={() => setStep('bridge')}
                   nextLabel="Lanjut"
                 />
@@ -1659,7 +1649,7 @@
                 Jeda Bersama Orang Tua
               </div>
               <div className="flex justify-center mb-3 animate-breathe">
-                <SvgIcon name="mascot" className="w-24 h-24" />
+                <SvgIcon name={data.mainWord} className="w-24 h-24" />
               </div>
               <h3 className="text-2xl font-bold text-ink mb-2">Ayo Main di Dunia Nyata!</h3>
               <p className="text-ink text-lg max-w-md mx-auto mb-6 leading-relaxed">
@@ -1711,7 +1701,7 @@
 
       const [breakMinutes, setBreakMinutes] = useState(() => {
         const saved = Number(localStorage.getItem('kiko_break_min'));
-        return Number.isFinite(saved) && saved >= 0 ? saved : CONFIG.defaultBreakMinutes;
+        return Number.isFinite(saved) && saved >= 1 ? saved : CONFIG.defaultBreakMinutes;
       });
 
       useEffect(() => {
@@ -1722,9 +1712,9 @@
         localStorage.setItem('kiko_break_min', String(breakMinutes));
       }, [breakMinutes]);
 
-      // Timer Jeda Lembut (Opsional, default 12 menit)
+      // Timer Jeda Lembut (minimal 1 menit, default 12 menit)
       useEffect(() => {
-        if (breakMinutes <= 0) return;
+        if (breakMinutes < 1) return;
         const timer = setTimeout(() => {
           setShowBreakScreen(true);
           AudioEngine.speak('Waktunya istirahat sebentar dan minum air putih ya.');
@@ -1752,20 +1742,52 @@
       return (
         <div className="min-h-dvh flex flex-col">
           {/* Header Minimalis & Aman */}
-          <header className="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+          <header className="w-full max-w-5xl mx-auto px-5 sm:px-8 pt-5 pb-2 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white clay-card flex items-center justify-center">
-                <SvgIcon name="mascot" className="w-10 h-10" />
+              <div className="w-12 h-12 rounded-2xl bg-white border border-[#E8EEF4] shadow-sm flex items-center justify-center">
+                <SvgIcon name="mascot" className="w-9 h-9" />
               </div>
-              <span className="font-bold text-xl text-ink tracking-tight">Kiko & Kata</span>
+              <span className="font-bold text-lg sm:text-xl text-ink tracking-tight">Dunia Huruf</span>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={toggleSound}
-                className="btn-tactile w-14 h-14 rounded-2xl bg-white/80 border-b-4 border-[#E0D6C8] text-xl flex items-center justify-center"
+                className="btn-tactile w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border border-[#E8EEF4] text-xl flex items-center justify-center shadow-sm"
                 aria-label="Toggle suara"
               >
-                {soundOn ? '🔊' : '🔇'}
+                {soundOn ? (
+                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                    <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+                  </svg>
+                ) : (
+                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                    <path d="m16 9 5 5M21 9l-5 5" />
+                  </svg>
+                )}
+              </button>
+              <button
+                onClick={() => {
+                  if (screen !== 'home') {
+                    AudioEngine.playPop();
+                    setScreen('home');
+                  }
+                }}
+                className={`btn-tactile w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border text-xl flex items-center justify-center shadow-sm ${
+                  screen === 'home'
+                    ? 'bg-[#F4F7FA] border-[#E8EEF4] text-inkMuted cursor-default'
+                    : 'bg-white border-[#E8EEF4] text-ink'
+                }`}
+                aria-label="Kembali ke beranda"
+                title="Beranda"
+              >
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m3 10 9-7 9 7" />
+                  <path d="M5 10v10h14V10" />
+                  <path d="M9 20v-6h6v6" />
+                </svg>
               </button>
               <ParentalGateButton onUnlock={() => setShowSettings(true)} />
             </div>
@@ -1775,39 +1797,45 @@
           <main className="flex-1 flex items-center justify-center w-full">
             {/* LAYAR BERANDA: Bersih, full-viewport, 2 kartu mode besar */}
             {screen === 'home' && (
-              <div className="w-full max-w-3xl mx-auto px-4 py-6 flex flex-col items-center text-center gap-6">
-                <div className="flex flex-col items-center animate-breathe">
-                  <SvgIcon name="mascot" className="w-32 h-32 sm:w-40 sm:h-40" />
-                  <h1 className="text-3xl sm:text-4xl font-bold text-ink mt-2">
-                    Halo! Mau main apa hari ini?
+              <div className="w-full max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-12 flex flex-col items-center">
+                <div className="text-center mb-7 sm:mb-9 animate-pop-in">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E8EEF4] text-skyWarmDark text-sm font-bold shadow-sm mb-4">
+                    <span className="w-2 h-2 rounded-full bg-mint"></span>
+                    Belajar sambil bermain
+                  </div>
+                  <h1 className="text-3xl sm:text-5xl font-bold text-ink leading-tight">
+                    Halo, siap kenalan dengan huruf?
                   </h1>
+                  <p className="mt-3 text-base sm:text-lg text-inkMuted">
+                    Dengarkan bunyi, pilih gambar, lalu rasakan serunya belajar.
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full">
-                  <button
-                    onClick={() => { AudioEngine.playPop(); setScreen('path-menu'); }}
-                    className="btn-tactile rounded-3xl p-6 sm:p-8 bg-skyWarm border-b-8 border-skyWarmDark text-white clay-card flex flex-col items-center gap-3"
-                  >
-                    <SvgIcon name="train" className="w-28 h-28" />
-                    <span className="text-2xl font-bold">Jalur Petualangan</span>
-                    <span className="text-sm text-white/90 font-medium">
-                      Lurus, Ombak & Zigzag
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() => { AudioEngine.playPop(); setScreen('phonics'); }}
-                    className="btn-tactile rounded-3xl p-6 sm:p-8 bg-terracotta border-b-8 border-terracottaDark text-white clay-card flex flex-col items-center gap-3"
-                  >
-                    <SvgIcon name="bola" className="w-28 h-28" />
-                    <span className="text-2xl font-bold">Kenal Bunyi Huruf</span>
-                    <span className="text-sm text-white/90 font-medium">
+                <button
+                  onClick={() => { AudioEngine.playPop(); setScreen('phonics'); }}
+                  className="btn-tactile w-full max-w-3xl rounded-[32px] bg-white border border-[#E7EDF3] p-5 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-10 text-left shadow-[0_24px_60px_-30px_rgba(62,58,53,0.28)]"
+                >
+                  <div className="relative shrink-0 w-44 h-44 sm:w-52 sm:h-52 rounded-[28px] bg-[#FFF4DD] flex items-center justify-center overflow-hidden">
+                    <div className="absolute w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-honey/35"></div>
+                    <SvgIcon name="bola" className="relative w-32 h-32 sm:w-40 sm:h-40" />
+                    <span className="absolute right-5 top-5 w-8 h-8 rounded-full bg-mint flex items-center justify-center text-white font-bold">A</span>
+                  </div>
+                  <div className="flex-1 text-center sm:text-left">
+                    <span className="inline-block text-sm font-bold text-[#D95A3B] mb-2">Aktivitas utama</span>
+                    <span className="block text-3xl sm:text-4xl font-bold text-ink">Kenal Bunyi Huruf</span>
+                    <span className="block mt-3 text-base text-inkMuted">
                       {targetLetters.length === 26
-                        ? 'Semua Huruf (A–Z)'
-                        : `Set: ${targetLetters.join(', ')}`}
+                        ? 'Semua huruf A sampai Z'
+                        : `${targetLetters.length} huruf dipilih: ${targetLetters.join(', ')}`}
                     </span>
-                  </button>
-                </div>
+                    <span className="mt-6 inline-flex items-center justify-center gap-3 rounded-2xl bg-terracotta px-6 py-4 text-white font-bold text-lg border-b-4 border-terracottaDark">
+                      Mulai Belajar
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
+                    </span>
+                  </div>
+                </button>
               </div>
             )}
 
@@ -1902,13 +1930,13 @@
 
                 <div className="mb-6">
                   <label className="block font-bold text-ink mb-2">
-                    Timer Jeda Lembut: {breakMinutes > 0 ? `${breakMinutes} menit` : 'Mati'}
+                    Timer Jeda Lembut: {breakMinutes} menit
                   </label>
                   <input
                     type="range"
-                    min="0"
-                    max="20"
-                    step="5"
+                    min="1"
+                    max="21"
+                    step="2"
                     value={breakMinutes}
                     onChange={(e) => setBreakMinutes(Number(e.target.value))}
                     className="w-full accent-terracotta"
